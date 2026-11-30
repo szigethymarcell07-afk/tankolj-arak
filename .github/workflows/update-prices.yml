@@ -31,6 +31,10 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    # The per-station prices (benzinkutarak.hu) on or off: the repository variable STATION_PRICES (Settings → Secrets and
+    # variables → Actions → Variables); `off` skips their download and history, and publishes prices.json without them
+    env:
+      STATION_PRICES: ${{ vars.STATION_PRICES || 'on' }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -60,12 +64,13 @@ jobs:
       # steps below still save and publish the rest. On a push (a code or data change republished) a source outage
       # never fails the run (--soft): the next hourly run comes anyway.
       - name: Kútárak
+        if: env.STATION_PRICES != 'off'
         run: node scripts/update-station-prices.mjs ${{ github.event_name == 'push' && '--soft' || '--grace' }}
 
       # The price history (history/): the national daily average and each station's price changes, from the prices
       # just checked. A failure leaves the history as it was; the prices are still saved and published.
       - name: Ártörténet
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.STATION_PRICES != 'off' }}
         continue-on-error: true
         run: node scripts/update-history.mjs
 

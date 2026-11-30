@@ -16,6 +16,10 @@
 //   history             { version, from, updatedAt, national, stations, shards } of the price history (history/,
 //                       scripts/price-history.mjs), published as _site/history/: the app downloads the national file
 //                       for its chart and a station's shard for its detail sheet. Left out when there is none.
+//
+// STATION_PRICES=off (the repository variable, .github/workflows/update-prices.yml): without the per-station prices
+// and the history made from them (benzinkutarak.hu's data, if they do not allow its use): prices.json has
+// stationPrices: null, the app and the report server then use the national averages.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -27,19 +31,20 @@ const DATA = path.join(ROOT, 'src', 'data');
 const OUT = path.join(ROOT, '_site');
 
 const read = async (name) => JSON.parse(await fs.readFile(path.join(DATA, name), 'utf8'));
+const STATION_PRICES = process.env.STATION_PRICES !== 'off';
 
 const [stationPrices, priceReference, stations, chargers] = await Promise.all([
-  read('stationPrices.json'),
+  STATION_PRICES ? read('stationPrices.json') : null,
   read('priceReference.json'),
   read('stations.json'),
   read('chargers.json')
 ]);
 if (!Array.isArray(chargers?.chargers) || !chargers.meta?.generatedAt) throw new Error('Charger file is incomplete');
-if (!stationPrices?.stations || !priceReference?.averages) throw new Error('Price files are incomplete');
+if ((STATION_PRICES && !stationPrices?.stations) || !priceReference?.averages) throw new Error('Price files are incomplete');
 
 // The time of the last successful check of the source, written by update-station-prices.mjs on every run
 const checkedMs = Number(await fs.readFile(path.join(ROOT, 'node_modules', '.cache', 'station-prices-checked'), 'utf8').catch(() => 0));
-if (checkedMs > Date.parse(stationPrices.checkedAt)) stationPrices.checkedAt = new Date(checkedMs).toISOString();
+if (stationPrices && checkedMs > Date.parse(stationPrices.checkedAt)) stationPrices.checkedAt = new Date(checkedMs).toISOString();
 
 // The same rules as validEvTariffs in the app (src/data/evTariffs.js): a file the app would reject is not published
 const PRICE_KEYS = ['adhoc', 'app', 'member', 'night'];
@@ -77,7 +82,7 @@ if (tariffProblems.length) console.error(`src/data/evTariffs.json is not publish
 
 // The price history as it is (scripts/update-history.mjs keeps it); none yet, or unreadable: not published
 let history = null;
-try {
+if (STATION_PRICES) try {
   const national = JSON.parse(await fs.readFile(path.join(ROOT, 'history', 'national.json'), 'utf8'));
   if (national?.version === 1 && Array.isArray(national.days)) {
     history = { version: 1, from: national.from, updatedAt: national.updatedAt, national: 'history/national.json', stations: 'history/stations/{shard}.json', shards: SHARDS };
@@ -112,9 +117,11 @@ await fs.writeFile(
   path.join(OUT, 'index.html'),
   `<!doctype html><meta charset="utf-8"><title>TankoljOkosan árak</title>
 <p>A TankoljOkosan app üzemanyagár-adatai. Fájlok: <a href="prices.json">prices.json</a>, <a href="chargers.json">chargers.json</a>.
-Frissítve: ${prices.publishedAt}. Kútárak forrása: ${stationPrices.source}, országos átlag: ${priceReference.source}.</p>\n`
+Frissítve: ${prices.publishedAt}. ${stationPrices ? `Kútárak forrása: ${stationPrices.source}, o` : 'O'}rszágos átlag: ${priceReference.source}.</p>\n`
 );
-console.log(`_site/prices.json: ${stationPrices.count} priced stations (checked ${stationPrices.checkedAt}), averages of ${priceReference.date}`);
+console.log(stationPrices
+  ? `_site/prices.json: ${stationPrices.count} priced stations (checked ${stationPrices.checkedAt}), averages of ${priceReference.date}`
+  : `_site/prices.json: no station prices (STATION_PRICES=off), averages of ${priceReference.date}`);
 console.log(`_site/chargers.json: ${chargers.chargers.length} charging sites (OSM ${chargers.meta.osmTimestamp})`);
 console.log(history ? `_site/history: since ${history.from}, updated ${history.updatedAt}` : '_site/history: none yet');
 if (tariffProblems.length) {
