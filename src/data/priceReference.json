@@ -1,13 +1,13 @@
 {
-  "date": "2026-11-30",
-  "fetchedAt": "2026-12-09T18:06:12.450Z",
+  "date": "2026-12-07",
+  "fetchedAt": "2026-12-10T00:06:19.142Z",
   "source": "Európai Bizottság – Weekly Oil Bulletin (fogyasztói árak adókkal), EKB-árfolyam",
   "sourceUrl": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
-  "eurHuf": 369.65,
-  "eurHufDate": "2026-11-30",
+  "eurHuf": 369.35,
+  "eurHufDate": "2026-12-07",
   "averages": {
-    "benzin95": 571,
-    "diesel": 684,
-    "lpg": 421
+    "benzin95": 579,
+    "diesel": 682,
+    "lpg": 416
   }
 }
