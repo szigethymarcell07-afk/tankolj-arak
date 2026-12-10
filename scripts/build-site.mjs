@@ -2,10 +2,14 @@
 //
 //   node scripts/build-site.mjs
 //
-// _site/prices.json = { version, publishedAt, stationsGeneratedAt, stationPrices, priceReference, chargers, evTariffs }
+// _site/prices.json = { version, publishedAt, stationsGeneratedAt, stationPrices, officialPrices, priceReference, chargers,
+//                      evTariffs }
 //   stationPrices       per-station pump prices (src/data/stationPrices.json, scripts/update-station-prices.mjs), with
 //                       `checkedAt` set to this run's successful check of the source (the file itself is only rewritten
 //                       when a price changes, so its own checkedAt can be hours old)
+//   officialPrices      the networks' own published prices, used with their permission (src/data/officialPrices.json,
+//                       scripts/update-official-prices.mjs; today Auchan, auchan.hu, permission of 2026-12-10).
+//                       Independent of STATION_PRICES. Left out when the file is missing or malformed.
 //   priceReference      official national averages, fallback (src/data/priceReference.json, scripts/update-prices.mjs)
 //   stationsGeneratedAt the station list the prices were matched to; the app compares it with its own
 //   publishedAt         when this workflow run finished (the price files only change when a price changes)
@@ -45,6 +49,11 @@ if ((STATION_PRICES && !stationPrices?.stations) || !priceReference?.averages) t
 // The time of the last successful check of the source, written by update-station-prices.mjs on every run
 const checkedMs = Number(await fs.readFile(path.join(ROOT, 'node_modules', '.cache', 'station-prices-checked'), 'utf8').catch(() => 0));
 if (stationPrices && checkedMs > Date.parse(stationPrices.checkedAt)) stationPrices.checkedAt = new Date(checkedMs).toISOString();
+
+// The networks' own prices: published whatever STATION_PRICES is; a missing or malformed file is left out
+const officialPrices = await read('officialPrices.json').catch(() => null);
+const officialOk = officialPrices?.version === 1 && Date.parse(officialPrices.checkedAt) > 0 && Object.keys(officialPrices.stations || {}).length > 0;
+if (!officialOk) console.error('src/data/officialPrices.json is not published (missing or malformed)');
 
 // The same rules as validEvTariffs in the app (src/data/evTariffs.js): a file the app would reject is not published
 const PRICE_KEYS = ['adhoc', 'app', 'member', 'night'];
@@ -96,6 +105,7 @@ const prices = {
   publishedAt: new Date().toISOString(),
   stationsGeneratedAt: stations.meta?.generatedAt ?? null,
   stationPrices,
+  ...(officialOk ? { officialPrices } : {}),
   priceReference,
   chargers: {
     version: 1,
@@ -122,6 +132,7 @@ Frissítve: ${prices.publishedAt}. ${stationPrices ? `Kútárak forrása: ${stat
 console.log(stationPrices
   ? `_site/prices.json: ${stationPrices.count} priced stations (checked ${stationPrices.checkedAt}), averages of ${priceReference.date}`
   : `_site/prices.json: no station prices (STATION_PRICES=off), averages of ${priceReference.date}`);
+if (officialOk) console.log(`_site/prices.json: official prices of ${Object.keys(officialPrices.stations).length} stations (checked ${officialPrices.checkedAt})`);
 console.log(`_site/chargers.json: ${chargers.chargers.length} charging sites (OSM ${chargers.meta.osmTimestamp})`);
 console.log(history ? `_site/history: since ${history.from}, updated ${history.updatedAt}` : '_site/history: none yet');
 if (tariffProblems.length) {

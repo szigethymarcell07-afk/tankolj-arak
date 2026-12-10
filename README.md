@@ -23,6 +23,11 @@ Közzétett fájlok:
 2. `scripts/update-station-prices.mjs`: letölti a kútonkénti árakat a benzinkutarak.hu-ról, és párosítja őket
    a `src/data/stations.json` kútjaival → `src/data/stationPrices.json`. Ha a forrás nem érhető el, a lépés
    hibát jelez, a régi árak maradnak, a többi lépés (mentés, közzététel) lefut.
+2b. `scripts/update-official-prices.mjs` (Hálózatok saját árai): a hálózatok által maguk közzétett, engedéllyel
+   használt kútárak. Ma az Auchan (auchan.hu/benzinkutak, az MH Benzinkutak Kft. írásos engedélye, 2026-12-10): egy
+   oldal mind a 19 kút árát tartalmazza, a szkript a `stations.json` Auchan-kútjaihoz párosítja (600 m-en belül,
+   kölcsönösen a legközelebbi) → `src/data/officialPrices.json`. A `STATION_PRICES` kapcsolótól független, így
+   kikapcsolt benzinkutarak.hu mellett is megy. Hiba esetén a régi fájl marad, és a futás hibát jelez.
 3. Ha változott valami, commitolja az ár- és töltőfájlokat. Ezek a commitok egyben életben tartják az ütemezést: a GitHub
    60 nap aktivitás nélkül kikapcsolja az ütemezett workflow-kat.
 3b. `scripts/update-history.mjs` (Ártörténet): a friss árakat hozzáírja az ártörténethez (`history/`, lent). Ha hibázik,
@@ -86,7 +91,7 @@ repójából másolt** fájlok. Ha ott változnak (például az `npm run station
 ide, és pushold:
 
 ```bash
-cp ../benzinkút/scripts/update-prices.mjs ../benzinkút/scripts/update-station-prices.mjs ../benzinkút/scripts/build-chargers.mjs scripts/
+cp ../benzinkút/scripts/update-prices.mjs ../benzinkút/scripts/update-station-prices.mjs ../benzinkút/scripts/update-official-prices.mjs ../benzinkút/scripts/build-chargers.mjs scripts/
 cp ../benzinkút/src/data/stations.json src/data/
 cp ../benzinkút/scripts/.cache/places.json scripts/.cache/
 git add -A && git commit -m "Kútlista / szkriptek frissítése az appból" && git push

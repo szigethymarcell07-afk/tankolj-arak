@@ -67,6 +67,13 @@ jobs:
         if: env.STATION_PRICES != 'off'
         run: node scripts/update-station-prices.mjs ${{ github.event_name == 'push' && '--soft' || '--grace' }}
 
+      # The networks' own published prices, used with their permission (today Auchan: auchan.hu/benzinkutak, written
+      # permission 2026-12-10). Independent of STATION_PRICES. A failure keeps the previous file (the app shows its check
+      # time) and fails the run so a changed page gets noticed; on a push never (--soft).
+      - name: Hálózatok saját árai (Auchan)
+        if: ${{ !cancelled() }}
+        run: node scripts/update-official-prices.mjs ${{ github.event_name == 'push' && '--soft' || '' }}
+
       # The price history (history/): the national daily average and each station's price changes, from the prices
       # just checked. A failure leaves the history as it was; the prices are still saved and published.
       - name: Ártörténet
@@ -81,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add src/data/stationPrices.json src/data/priceReference.json src/data/chargers.json history
+          git add src/data/stationPrices.json src/data/officialPrices.json src/data/priceReference.json src/data/chargers.json history
           if git diff --cached --quiet; then
             echo "Nincs változás."
           else
