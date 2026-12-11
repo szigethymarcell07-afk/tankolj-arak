@@ -123,6 +123,11 @@ await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, 'prices.json'), JSON.stringify(prices));
 await fs.writeFile(path.join(OUT, 'chargers.json'), JSON.stringify(chargers));
 if (history) await fs.cp(path.join(ROOT, 'history'), path.join(OUT, 'history'), { recursive: true });
+// The EU bulletin's weekly averages (history/official-averages.json, update-prices.mjs recordWeek): public, official
+// data, published whatever STATION_PRICES is; the report server learns against them (server worker.js officialWeeks).
+// 2026-12-11: with STATION_PRICES=off (since 2026-11-30) the whole history/ was left out, this file with it.
+else await fs.mkdir(path.join(OUT, 'history'), { recursive: true }).then(() => fs.cp(path.join(ROOT, 'history', 'official-averages.json'), path.join(OUT, 'history', 'official-averages.json')))
+  .catch((err) => console.error(`history/official-averages.json is not published: ${err.message}`));
 await fs.writeFile(
   path.join(OUT, 'index.html'),
   `<!doctype html><meta charset="utf-8"><title>TankoljOkosan árak</title>
