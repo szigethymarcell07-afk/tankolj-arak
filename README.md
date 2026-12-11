@@ -12,6 +12,15 @@ Közzétett fájlok:
 - `https://szigethymarcell07-afk.github.io/tankolj-arak/chargers.json`: a töltőlista. Az app csak akkor tölti le,
   ha a leírás szerint újabb, mint ami nála van.
 
+## Licenc
+
+A kutak és a töltők listája (`src/data/stations.json`, `src/data/chargers.json`, a közzétett `chargers.json` és a
+`scripts/.cache/places.json`) az OpenStreetMap adataiból készült adatbázis: © OpenStreetMap-közreműködők, az
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) szerint használható, és a belőle
+készült adatbázist is ezzel a licenccel kell továbbadni (openstreetmap.org/copyright). Az országos átlagár forrása az
+Európai Bizottság Weekly Oil Bulletinje és az EKB árfolyama; a kútonkénti árakra (`stationPrices.json`, `history/`) ez
+a licenc nem vonatkozik.
+
 ## Mi történik egy futáskor (`.github/workflows/update-prices.yml`)
 
 0. Csak a napi (02:40 UTC) és a kézi futásnál (az Actions fülről; a `kind: prices` indítás kihagyja): `scripts/build-chargers.mjs` letölti a nyilvános töltőket az

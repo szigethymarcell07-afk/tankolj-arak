@@ -1,0 +1,40 @@
+:root {
+  --bg: #040b08;
+  --panel: #07120e;
+  --text: #e8f2ec;
+  --muted: #9fb5aa;
+  --accent: #34d399;
+  --line: rgba(255, 255, 255, 0.08);
+  --draft: #fbbf24;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 32px 0 8px; }
+p, li { color: var(--muted); }
+strong { color: var(--text); }
+a { color: var(--accent); }
+ul { padding-left: 20px; }
+.updated { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+.draft {
+  border: 1px solid var(--draft);
+  color: var(--draft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); color: var(--muted); }
+th { color: var(--text); }
+nav { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+
+/* the sentence the Apple Developer Program License Agreement (3.3 F. (iii)) asks for, word for word */
+.apple { font-weight: 700; letter-spacing: 0.01em; }
+ol li { margin: 0.4em 0; }

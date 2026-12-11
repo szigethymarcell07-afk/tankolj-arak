@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TankoljOkosan – Adatkezelési tájékoztató</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<!-- Filled in 2026-12-11; a lawyer reviews it before publication. Update "Hatályos" to the publication date. -->
+
+<h1>Adatkezelési tájékoztató</h1>
+<p class="updated">TankoljOkosan iOS-alkalmazás · Hatályos: 2026. december 11.</p>
+
+<p>
+  A TankoljOkosan egy ingyenes alkalmazás, amely a magyarországi benzinkutak árait, a töltőket és az útvonalat mutatja.
+  <strong>Nincs regisztráció, nincs felhasználói fiók, nincs reklám, analitika vagy követés.</strong>
+  Ez a tájékoztató leírja, milyen adat marad a telefonodon, és mi hagyja el azt.
+</p>
+
+<h2>Az adatkezelő</h2>
+<p>Szigethy Marcell, magánszemély · Kapcsolat: tankoljokosan.app@gmail.com</p>
+
+<h2>Ami a telefonodon marad</h2>
+<p>
+  Az app a beállításaidat a telefonon, az app saját tárolójában tartja: a választott üzemanyag és autó (típus, tankméret,
+  fogyasztás, szín), a térkép stílusa, a kedvenc kutaid, az útvonaltervező legutóbbi céljai és a tervezett út, a saját
+  árbejelentéseid másolata, az értesítések és a hangos navigáció beállítása, a navigáció feltételeinek elfogadása, az
+  akadálymentességi és nyelvi beállítások, a kezdőképernyő-widget adatai, és ha megadod, a saját 3D-kulcsod. Ezek nem
+  kerülnek hozzánk.
+</p>
+<p>
+  Mindezt egyben törölheted: Beállítások → <strong>Adataim törlése</strong>. Az app törlése is eltávolítja őket.
+</p>
+
+<h2>Helymeghatározás</h2>
+<p>
+  A helyzetedet csak akkor kéri az app, ha megengeded (az iOS kérdezi meg). A távolságokhoz, a legközelebbi kutakhoz és az
+  útvonalhoz használja, a telefonon. Az útvonal kiszámításához és a navigációhoz az Apple Térképek szolgáltatása megkapja
+  az indulás és a cél helyét (lásd lent). <strong>A mi szerverünk a helyzetedet soha nem kapja meg.</strong> Navigáció
+  közben az app lezárt képernyőn is követi a helyzetet; a navigáció végén ez leáll.
+</p>
+
+<h2>Értesítések</h2>
+<p>
+  Az értesítéseket a telefonod maga készíti, ha bekapcsolod őket (Beállítások → Értesítések); nincs push-szolgáltatás, és
+  hozzánk nem megy semmi. Az iOS időnként a háttérben felébreszti az appot, ilyenkor az app letölti a nyilvános árfájlt
+  (lásd lent: GitHub Pages), és a telefonon összeveti a kedvenc kutaid árával. A reggeli „legolcsóbb a közelben”
+  értesítéshez az app a telefonon megjegyzi a legutóbbi helyzeted környékének kútjait és azok árát; ez nem hagyja el a
+  telefont.
+</p>
+
+<h2>Árbejelentés</h2>
+<p>
+  Ha egy kúton bejelentesz egy árat (vagy megerősíted valaki másét), az app elküldi a saját szerverünkre (Cloudflare
+  Workers és D1 adatbázis, a kelet-európai régióban):
+</p>
+<ul>
+  <li>a kút azonosítóját, az üzemanyagot és az árat, és hogy mikor küldted;</li>
+  <li>az árat, amit az app közvetlenül előtte mutatott ott (a becslés pontosságának méréséhez);</li>
+  <li>egy véletlen telepítés-azonosítót: az app az első indításkor sorsolja, nem tartalmaz rólad semmit, és nem kötődik a
+    telefonodhoz, az Apple-fiókodhoz vagy a nevedhez;</li>
+  <li>a kapcsolatod IP-címét (ez minden internetes kéréssel együtt jár).</li>
+</ul>
+<p>
+  Az azonosítót, az IP-címet és az IP-cím tartományát csak sózott, egyirányú kódolással (SHA-256) tároljuk, így vissza nem
+  fejthetők. Ezekre a visszaélések elleni korlátokhoz van szükség (hány árat küldhet egy eszköz vagy hálózat), és a
+  több eszköz által egyezően jelentett árak megszámolásához. <strong>A bejelentett ár névtelenül, mindenki számára látszik
+  48 óráig</strong>, az idő 5 percre kerekítve. A bejelentések sorai 7 nap után automatikusan törlődnek. Ha több eszköz
+  egyezően jelenti, hogy a forrás ára hibás, abból egy névtelen javítás lesz (ár, eszközök és hálózatok száma, időpontok),
+  eszköz- vagy hálózati adat nélkül; ez legfeljebb 14 napig marad meg megerősítés nélkül.
+</p>
+<p>
+  <strong>Névtelen ár-archívum:</strong> mielőtt a bejelentések sorai törlődnek, az árakat összesítve, tartósan megőrizzük
+  a becslés fejlesztéséhez: a kút, a hálózata, az üzemanyag, a nap, az ár, az első és az utolsó bejelentés órára
+  kerekített ideje, a bejelentések, az eszközök és a hálózatok száma, az app által előtte mutatott ár, és az akkori
+  országos átlag. Eszköz-, IP- vagy hálózati azonosító (kódolt formában sem) nem kerül bele, így ebből senki nem
+  azonosítható.
+</p>
+<p>
+  Ha az ártábláról fényképet készítesz, az árakat a telefon olvassa le (az Apple beépített szövegfelismerésével); a fénykép
+  nem kerül hozzánk, és az app nem menti el.
+</p>
+<!-- App Attest (planned, .claude/handoff/app-attest.md in the app repo): once built, add here that the app proves to the
+     server with an Apple-signed key that the report comes from the real app; the key's identifier is stored (hashed)
+     instead of the random installation id, Apple receives no data about the user. -->
+<p>Jogalap: a bejelentett ár közzététele a hozzájárulásod (GDPR 6. cikk (1) bekezdés a) pont), amelyet a bejelentés elküldésével adsz meg; a napi korlát és a visszaélések kiszűrése (a hash-elt eszköz-azonosító és IP-cím) jogos érdekünk (GDPR 6. cikk (1) bekezdés f) pont): enélkül a hamis árak tönkretennék a szolgáltatást, és az adatot 7–8 nap után töröljük. A névtelen ár-archívum már nem személyes adat.</p>
+
+<h2>Más szolgáltatások, amelyekhez az app kapcsolódik</h2>
+<p>Ezek a szolgáltatások a kérés kiszolgálásához látják a telefonod IP-címét. Nevet, fiókot vagy azonosítót nem kapnak tőlünk.</p>
+<table>
+  <tr><th>Szolgáltatás</th><th>Mikor</th><th>Mit kap</th></tr>
+  <tr><td>Apple Térképek (MapKit)</td><td>a térkép, a helykeresés, az útvonal és a navigáció</td><td>a térkép látott része, a keresett szöveg és a környék, az útvonal indulása és célja (a helyzeted); <a href="https://www.apple.com/legal/privacy/hu/">az Apple adatvédelmi irányelvei</a></td></tr>
+  <tr><td>GitHub Pages</td><td>indításkor, előtérbe hozáskor és a háttérben: az árfájl (országos átlagok, a töltők díjai) letöltése</td><td>csak a kérés (IP-cím)</td></tr>
+  <tr><td>A saját szerverünk (Cloudflare)</td><td>indításkor és előtérbe hozáskor: a mások által bejelentett árak és a becslés adatainak letöltése</td><td>csak a kérés (IP-cím); mi ezt nem tároljuk</td></tr>
+  <tr><td>Esri, OpenStreetMap, OpenFreeMap</td><td>egy kút 3D nézetének megnyitásakor</td><td>a megnyitott kút környéke (légifotó-csempék, térképadat), IP-cím</td></tr>
+  <tr><td>Google (3D Tiles) vagy Cesium ion</td><td>csak ha saját 3D-kulcsot adsz meg</td><td>a megnyitott kút környéke, a kulcsod</td></tr>
+  <tr><td>Google Maps, Waze</td><td>csak ha a „Másik appban” gombbal átadod az utat</td><td>a cél (és a köztes kút) helye, abban az appban</td></tr>
+</table>
+
+<h2>Adatfeldolgozó és továbbítás az EU-n kívülre</h2>
+<p>Az árbejelentő szervert a Cloudflare, Inc. üzemelteti a megbízásunkból (adatfeldolgozó; a feltételei között
+adatfeldolgozási megállapodás van). Az adatbázis a kelet-európai régióban van, de a kéréseket a Cloudflare a hozzád
+legközelebbi szerverén fogadja, és a cég az Egyesült Államokban székel. A GitHub Pages (GitHub, Inc., Egyesült Államok)
+a letöltésekről a saját szabályai szerint naplót vezethet. Mindkét cég részt vesz az EU–USA adatvédelmi keretrendszerben
+(Data Privacy Framework), így a továbbítás az Európai Bizottság megfelelőségi határozatán alapul (GDPR 45. cikk). A Cloudflare a saját naplóit a <a href="https://www.cloudflare.com/privacypolicy/">saját adatvédelmi szabályai</a> szerint őrzi; mi a szerver naplóit nem kapcsoltuk be.</p>
+
+<h2>Amit nem teszünk</h2>
+<ul>
+  <li>Nem kérünk nevet, e-mail-címet, telefonszámot, és nincs fiók.</li>
+  <li>Nem használunk analitikát, reklámot, követést vagy harmadik féltől származó SDK-t erre a célra.</li>
+  <li>Nem adjuk el és nem adjuk tovább az adatokat.</li>
+</ul>
+
+<h2>A jogaid</h2>
+<p>
+  Kérhetsz tájékoztatást, helyesbítést, törlést, korlátozást, és tiltakozhatsz az adatkezelés ellen a fenti
+  e-mail-címen. Mivel a szerveren nem tárolunk olyan adatot, amelyből téged azonosítani tudnánk, egy bejelentést csak akkor
+  tudunk hozzád kötni, ha megadod a telefonodon látható adatokat; mivel az eszköz-azonosítót az app nem mutatja, ilyenkor a bejelentés idejét, kútját és árát kérjük, és ha nem tudjuk biztosan hozzád kötni, erről tájékoztatunk (GDPR 11. cikk). A szerveren lévő bejelentések 7–8 nap után amúgy is törlődnek. A telefonon tárolt adatokat
+  az „Adataim törlése” gombbal magad törölheted.
+</p>
+<p>
+  Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz fordulhatsz (NAIH, 1055 Budapest, Falk Miksa utca 9–11.,
+  <a href="https://naih.hu">naih.hu</a>).
+</p>
+
+<h2>Változások</h2>
+<p>Ha ez a tájékoztató változik, a hatály dátuma is változik ezen az oldalon.</p>
+
+<nav><a href="tamogatas.html">Támogatás</a> · <a href="feltetelek.html">Felhasználási feltételek</a> · <a href="./">Adatok</a></nav>
+</main>
+</body>
+</html>

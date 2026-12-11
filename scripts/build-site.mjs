@@ -128,11 +128,14 @@ if (history) await fs.cp(path.join(ROOT, 'history'), path.join(OUT, 'history'), 
 // 2026-12-11: with STATION_PRICES=off (since 2026-11-30) the whole history/ was left out, this file with it.
 else await fs.mkdir(path.join(OUT, 'history'), { recursive: true }).then(() => fs.cp(path.join(ROOT, 'history', 'official-averages.json'), path.join(OUT, 'history', 'official-averages.json')))
   .catch((err) => console.error(`history/official-averages.json is not published: ${err.message}`));
+// The app's privacy notice and support page (App Store Connect asks for both addresses): adatvedelem.html, tamogatas.html
+await fs.cp(path.join(ROOT, 'pages'), OUT, { recursive: true });
 await fs.writeFile(
   path.join(OUT, 'index.html'),
   `<!doctype html><meta charset="utf-8"><title>TankoljOkosan árak</title>
 <p>A TankoljOkosan app üzemanyagár-adatai. Fájlok: <a href="prices.json">prices.json</a>, <a href="chargers.json">chargers.json</a>.
-Frissítve: ${prices.publishedAt}. ${stationPrices ? `Kútárak forrása: ${stationPrices.source}, o` : 'O'}rszágos átlag: ${priceReference.source}.</p>\n`
+Frissítve: ${prices.publishedAt}. ${stationPrices ? `Kútárak forrása: ${stationPrices.source}, o` : 'O'}rszágos átlag: ${priceReference.source}.</p>
+<p>A töltőlista (chargers.json): © OpenStreetMap-közreműködők, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>\n`
 );
 console.log(stationPrices
   ? `_site/prices.json: ${stationPrices.count} priced stations (checked ${stationPrices.checkedAt}), averages of ${priceReference.date}`
