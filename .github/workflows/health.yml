@@ -1,0 +1,46 @@
+name: Önellenőrzés
+
+# The daily self-check (scripts/health-check.mjs). A failed run mails the owner (GitHub's notification for failed
+# workflows), like a failed price update. Started two ways:
+# - every day by GitHub's schedule (it can start late or be dropped now and then: the next day's catches up)
+# - by the app's report server (a Cloudflare Worker, its daily cron) when its own check found problems: `problems`,
+#   one per line; those fail the run too.
+on:
+  schedule:
+    - cron: '43 6 * * *' # UTC, 07:43/08:43 in Budapest; after the server's daily run (03:17 UTC)
+  workflow_dispatch:
+    inputs:
+      problems:
+        description: 'Problems found by the report server, one per line (empty: only the checks here)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read # the price workflow's runs: does the server still start them
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: scripts/health-check.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      # The input goes in through the environment, never into the script text (no injection)
+      - name: Ellenőrzés
+        env:
+          PROBLEMS: ${{ inputs.problems }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/health-check.mjs
