@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "pages": {
+    "mobiliti-dijak": {
+      "summary": "képek: arazas_5f08.15.png, ar-202611.png; lábjegyzetek: b6da7c3f20a9",
+      "since": "2026-12-15T11:00:13.080Z"
+    },
+    "mobiliti-lidl": {
+      "summary": "szöveg: 6ba3d5cb7a9e",
+      "since": "2026-12-15T11:00:13.080Z"
+    },
+    "ionity-hu": {
+      "summary": "előfizetéssel 159-tól, eseti legfeljebb 302 Ft/kWh",
+      "since": "2026-12-15T11:00:13.080Z"
+    }
+  },
+  "checkedAt": "2026-12-15T11:00:13.080Z"
+}

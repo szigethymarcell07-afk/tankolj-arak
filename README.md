@@ -37,6 +37,14 @@ a licenc nem vonatkozik.
    oldal mind a 19 kút árát tartalmazza, a szkript a `stations.json` Auchan-kútjaihoz párosítja (600 m-en belül,
    kölcsönösen a legközelebbi) → `src/data/officialPrices.json`. A `STATION_PRICES` kapcsolótól független, így
    kikapcsolt benzinkutarak.hu mellett is megy. Hiba esetén a régi fájl marad, és a futás hibát jelez.
+2c. `scripts/check-ev-tariffs.mjs` (Töltési díjak, naponta egyszer a töltőkkel): a MOL Plugee, az OMV és az E.ON
+   (edri.com) hivatalos díjoldaláról kiolvassa az árakat, és ha egy kicsit változott (legfeljebb 30%), átírja az
+   `src/data/evTariffs.json`-ban. A Mobiliti-táblázat képét, a Lidl-oldalt és az ionity.eu magyar sorát csak
+   figyeli, a kivonatukat az `src/data/evTariffWatch.json` őrzi.
+   Ha egy figyelt oldal megváltozik, egy hivatalos oldal nem olvasható, vagy egy ár 30%-nál többet ugrik, a futás
+   hibát jelez (e-mail), és a hibaüzenet megmondja, mit kell kézzel megnézni. A Shellt és a tolts.hu-t szándékosan nem tölti le:
+   a felhasználási feltételeik tiltják a (gépi) másolást. A Tesla, Parkl, Penny és ALTE-GO díjait kézzel kell nézni. Kipróbálás írás nélkül:
+   `node scripts/check-ev-tariffs.mjs --dry-run`.
 3. Ha változott valami, commitolja az ár- és töltőfájlokat. Ezek a commitok egyben életben tartják az ütemezést: a GitHub
    60 nap aktivitás nélkül kikapcsolja az ütemezett workflow-kat.
 3b. `scripts/update-history.mjs` (Ártörténet): a friss árakat hozzáírja az ártörténethez (`history/`, lent). Ha hibázik,
@@ -68,7 +76,9 @@ Az app árdiagramjaihoz (országos átlag, kútonkénti árváltozás). A formá
 
 ## Töltési díjak frissítése (`src/data/evTariffs.json`)
 
-Ha egy töltőhálózat árat változtat, ebben a fájlban kell átírni, és pusholni. A push után pár percen belül
+Ha egy töltőhálózat árat változtat, ebben a fájlban kell átírni, és pusholni. (A MOL Plugee, az OMV és az E.ON kisebb
+változásait a napi futás magától átírja, lásd 2c; a többinél a hibaüzenet szól.) A fájl formáját tartsd meg: a
+szkript ugyanígy írja vissza, és ha eltér, nem ír bele, hanem hibát jelez. A push után pár percen belül
 kint van, az app a következő megnyitáskor átveszi. Az appban lévő példány csak tartalék.
 
 ```bash
