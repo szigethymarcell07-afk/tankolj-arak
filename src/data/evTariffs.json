@@ -19,7 +19,7 @@
         { "dc": false, "upToKw": null, "app": 149 },
         { "dc": true, "upToKw": null, "app": 179 }
       ],
-      "note": "A Lidl-áruházak töltőit a Mobiliti üzemelteti; az ár a Mobiliti appban érvényes.",
+      "note": "A Lidl-áruházak töltőit a Mobiliti üzemelteti. Ezt a kedvezményes díjat a Mobiliti 2026. október 31-ig garantálta, újabb árat azóta nem tett közzé: töltés előtt nézd meg a Mobiliti appban.",
       "source": { "label": "mobiliti.hu – díjszabás 2026 szeptembertől", "url": "https://www.mobiliti.hu/emobilitas/nyilvanos-toltes/mennyiert-tolthetek-regisztralt-ugyfelkent/dijak" }
     },
     "E.ON Drive": {
