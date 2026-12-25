@@ -46,7 +46,7 @@
 <p>
   Az értesítéseket a telefonod maga készíti, ha bekapcsolod őket (Beállítások → Értesítések); nincs push-szolgáltatás, és
   hozzánk nem megy semmi. Az iOS időnként a háttérben felébreszti az appot, ilyenkor az app letölti a nyilvános árfájlt
-  (lásd lent: GitHub Pages), és a telefonon összeveti a kedvenc kutaid árával. A reggeli „legolcsóbb a közelben”
+  (lásd lent: Az árfájl), és a telefonon összeveti a kedvenc kutaid árával. A reggeli „legolcsóbb a közelben”
   értesítéshez az app a telefonon megjegyzi a legutóbbi helyzeted környékének kútjait és azok árát; ez nem hagyja el a
   telefont.
 </p>
@@ -92,7 +92,7 @@
 <table>
   <tr><th>Szolgáltatás</th><th>Mikor</th><th>Mit kap</th></tr>
   <tr><td>Apple Térképek (MapKit)</td><td>a térkép, a helykeresés, az útvonal és a navigáció</td><td>a térkép látott része, a keresett szöveg és a környék, az útvonal indulása és célja (a helyzeted); <a href="https://www.apple.com/legal/privacy/hu/">az Apple adatvédelmi irányelvei</a></td></tr>
-  <tr><td>GitHub Pages</td><td>indításkor, előtérbe hozáskor és a háttérben: az árfájl (országos átlagok, a töltők díjai) letöltése</td><td>csak a kérés (IP-cím)</td></tr>
+  <tr><td>Az árfájl (a saját címünk, tankoljokosan.com, Cloudflare; a korábbi appverziókban GitHub Pages)</td><td>indításkor, előtérbe hozáskor és a háttérben: az országos átlagok és a töltők díjainak letöltése</td><td>csak a kérés (IP-cím); mi ezt nem tároljuk</td></tr>
   <tr><td>A saját szerverünk (Cloudflare)</td><td>indításkor és előtérbe hozáskor: a mások által bejelentett árak és a becslés adatainak letöltése</td><td>csak a kérés (IP-cím); mi ezt nem tároljuk</td></tr>
   <tr><td>A 3D nézet adattára (a saját tárhelyünk, Cloudflare)</td><td>egy kút 3D nézetének megnyitásakor: a kút környékének előre elkészített adatai (a talaj és a tetők színe, a fák helye)</td><td>a megnyitott kút azonosítója, IP-cím; mi ezt nem tároljuk</td></tr>
   <tr><td>OpenStreetMap, OpenFreeMap</td><td>egy kút 3D nézetének megnyitásakor</td><td>a megnyitott kút környéke (térképadat), IP-cím</td></tr>
@@ -101,11 +101,12 @@
 </table>
 
 <h2>Adatfeldolgozó és továbbítás az EU-n kívülre</h2>
-<p>Az árbejelentő szervert és a 3D nézet adattárát a Cloudflare, Inc. üzemelteti a megbízásunkból (adatfeldolgozó; a feltételei között
+<p>A tankoljokosan.com címet, az árbejelentő szervert és a 3D nézet adattárát a Cloudflare, Inc. üzemelteti a megbízásunkból (adatfeldolgozó; a feltételei között
 adatfeldolgozási megállapodás van). Az adatbázis a kelet-európai régióban van, de a kéréseket a Cloudflare a hozzád
-legközelebbi szerverén fogadja, és a cég az Egyesült Államokban székel. A GitHub Pages (GitHub, Inc., Egyesült Államok)
-a letöltésekről a saját szabályai szerint naplót vezethet. Mindkét cég részt vesz az EU–USA adatvédelmi keretrendszerben
-(Data Privacy Framework), így a továbbítás az Európai Bizottság megfelelőségi határozatán alapul (GDPR 45. cikk). A Cloudflare a saját naplóit a <a href="https://www.cloudflare.com/privacypolicy/">saját adatvédelmi szabályai</a> szerint őrzi; mi a szerver és az adattár naplóit nem kapcsoltuk be.</p>
+legközelebbi szerverén fogadja, és a cég az Egyesült Államokban székel. Az árfájl és a jogi oldalak eredetije a
+GitHub Pagesen van (GitHub, Inc., Egyesült Államok); a korábbi appverziók közvetlenül onnan töltenek, és erről a GitHub
+a saját szabályai szerint naplót vezethet. Mindkét cég részt vesz az EU–USA adatvédelmi keretrendszerben
+(Data Privacy Framework), így a továbbítás az Európai Bizottság megfelelőségi határozatán alapul (GDPR 45. cikk). A Cloudflare a saját naplóit a <a href="https://www.cloudflare.com/privacypolicy/">saját adatvédelmi szabályai</a> szerint őrzi; mi a cím, a szerver és az adattár naplóit nem kapcsoltuk be.</p>
 
 <h2>Amit nem teszünk</h2>
 <ul>
