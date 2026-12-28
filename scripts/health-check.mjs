@@ -13,6 +13,9 @@ const SITE = `https://${owner}.github.io/${name}/`;
 const PRICES_MAX_HOURS = 6; // hourly runs; GitHub's fallback schedule alone leaves gaps of up to 9 hours
 const STARTED_MAX_HOURS = 4; // the Worker starts a price run every hour (its cron at :05)
 const WEEK_MAX_DAYS = 18; // a Monday's bulletin is out ~3 days later: normally at most 10 days old, 17 with one skipped week (the year-end one)
+// The averages are downloaded again every 6 hours; a failure only warns there (--soft). Without this, the bulletin's new
+// date format (2026-12-16) came to light only from the 18-day limit above, ten days later
+const FETCHED_MAX_HOURS = 48;
 const HOUR = 3600e3;
 
 const problems = (process.env.PROBLEMS || '').split('\n').map((l) => l.trim()).filter(Boolean);
@@ -30,6 +33,7 @@ try {
   const p = await get(`${SITE}prices.json?t=${now}`);
   if (!(hours(p.publishedAt) <= PRICES_MAX_HOURS)) problems.push(`A prices.json ${hours(p.publishedAt)} órája nem frissült (${p.publishedAt}).`);
   const ref = p.priceReference;
+  if (!(hours(ref?.fetchedAt) <= FETCHED_MAX_HOURS)) problems.push(`Az EU-közlöny letöltése ${hours(ref?.fetchedAt)} órája nem sikerül (utoljára ${ref?.fetchedAt ?? '?'}): nem érhető el, vagy megváltozott a fájl felépítése (scripts/update-prices.mjs; az ok az Árfrissítés futásainak figyelmeztetésében).`);
   if (!ref?.date || !(days(ref.date) <= WEEK_MAX_DAYS)) problems.push(`Az országos átlag (EU-közlöny) ${ref?.date ?? '?'}-i, ${ref?.date ? days(ref.date) : '?'} napos.`);
 } catch (e) {
   problems.push(`A prices.json nem olvasható (${e.message}).`);

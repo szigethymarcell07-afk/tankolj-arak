@@ -2,7 +2,7 @@
   "about": "Hivatalos magyar országos átlagárak hetente (Ft/l; a közlöny hétfői árai), az EKB EUR/HUF árfolyamával átszámítva. Nem írjuk felül: hetente egy bejegyzés.",
   "source": "Európai Bizottság – Weekly Oil Bulletin (fogyasztói árak adókkal), EKB-árfolyam",
   "sourceUrl": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
-  "updatedAt": "2026-12-10T00:06:19.142Z",
+  "updatedAt": "2026-12-28T16:29:58.897Z",
   "weeks": [
     {
       "date": "2026-09-21",
@@ -151,6 +151,38 @@
       "eurHuf": 369.35,
       "eurHufDate": "2026-12-07",
       "firstSeenAt": "2026-12-10T00:06:19.142Z"
+    },
+    {
+      "date": "2026-12-14",
+      "averages": {
+        "benzin95": 580,
+        "diesel": 665,
+        "lpg": 410
+      },
+      "eurPer1000l": {
+        "benzin95": 1574.2322631195761,
+        "diesel": 1807.1175277010082,
+        "lpg": 1113.9367619987092
+      },
+      "eurHuf": 368.15,
+      "eurHufDate": "2026-12-14",
+      "backfilled": true
+    },
+    {
+      "date": "2026-12-21",
+      "averages": {
+        "benzin95": 575,
+        "diesel": 654,
+        "lpg": 402
+      },
+      "eurPer1000l": {
+        "benzin95": 1574.4173385590793,
+        "diesel": 1790.9269892741304,
+        "lpg": 1099.6359615587307
+      },
+      "eurHuf": 365.4,
+      "eurHufDate": "2026-12-21",
+      "firstSeenAt": "2026-12-28T16:29:58.897Z"
     }
   ]
 }

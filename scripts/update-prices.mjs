@@ -80,16 +80,25 @@ function readSheet(xlsx) {
   });
 }
 
+// The bulletin's price date: an Excel serial number until 2026-12, text ("2026-12-21") since. Anything else, or a date
+// that cannot be a recent bulletin's, is an error, never a guess
+function bulletinDate(cell) {
+  const text = String(cell ?? '').trim();
+  const iso = /^(\d{4}-\d{2}-\d{2})(?:[T ]|$)/.exec(text)?.[1];
+  const ms = iso ? Date.parse(`${iso}T00:00:00Z`) : /^\d{5}(\.\d+)?$/.test(text) ? Date.UTC(1899, 11, 30) + Math.floor(Number(text)) * 86400000 : NaN;
+  if (!Number.isFinite(ms)) throw new Error(`Bulletin date not found (cell: "${text.slice(0, 40)}")`);
+  const date = new Date(ms).toISOString().slice(0, 10);
+  if ((iso && date !== iso) || ms < Date.UTC(2020, 0, 1) || ms > Date.now() + 86400000) throw new Error(`Implausible bulletin date: "${text.slice(0, 40)}"`);
+  return date;
+}
+
 function parseBulletin(rows) {
   const header = rows.find(r => Object.values(r).some(v => /Euro-super 95/i.test(v)));
   if (!header) throw new Error('Bulletin header not found');
   const col = (re) => Object.keys(header).find(k => re.test(header[k]));
   const cols = { benzin95: col(/Euro-super 95/i), diesel: col(/Automotive gas oil/i), lpg: col(/LPG/i) };
   if (!cols.benzin95 || !cols.diesel) throw new Error('Bulletin columns not found');
-  // The price date is an Excel serial number under the "in EUR" header cell
-  const serial = Number(rows[rows.indexOf(header) + 1]?.A);
-  if (!serial) throw new Error('Bulletin date not found');
-  const date = new Date(Date.UTC(1899, 11, 30) + serial * 86400000).toISOString().slice(0, 10);
+  const date = bulletinDate(rows[rows.indexOf(header) + 1]?.A); // under the "in EUR" header cell
   const hu = rows.find(r => /^Hungary$/i.test(String(r.A).trim()));
   if (!hu) throw new Error('Hungary not in the bulletin');
   const eurPerLitre = {};
@@ -179,7 +188,9 @@ async function main() {
 
 main().catch(err => {
   if (SOFT) {
-    console.warn(`Árfrissítés kihagyva (${err.message}); a korábbi árak maradnak.`);
+    // shown on the run's page in GitHub Actions; the data repo's daily health check fails after two days of this
+    const mark = process.env.GITHUB_ACTIONS ? '::warning::' : '';
+    console.warn(`${mark}Árfrissítés kihagyva (${err.message}); a korábbi árak maradnak.`);
   } else {
     console.error(err);
     process.exit(1);

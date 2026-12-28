@@ -28,7 +28,8 @@ a licenc nem vonatkozik.
    kell. A 7 napnál régebbi adatot és a 20%-nál nagyobb visszaesést elutasítja. Ha nem sikerül, a régi lista
    marad, és a futás folytatódik.
 1. `scripts/update-prices.mjs --soft`: letölti az országos átlagárat (Európai Bizottság Weekly Oil Bulletin
-   + EKB-árfolyam), ha a meglévő 6 óránál régebbi → `src/data/priceReference.json`.
+   + EKB-árfolyam), ha a meglévő 6 óránál régebbi → `src/data/priceReference.json`. Hiba esetén a régi átlag marad, a futás csak
+   figyelmeztet; ha 48 órája nem sikerült letölteni, a napi önellenőrzés (`scripts/health-check.mjs`) elbukik (e-mail).
 2. `scripts/update-station-prices.mjs`: letölti a kútonkénti árakat a benzinkutarak.hu-ról, és párosítja őket
    a `src/data/stations.json` kútjaival → `src/data/stationPrices.json`. Ha a forrás nem érhető el, a lépés
    hibát jelez, a régi árak maradnak, a többi lépés (mentés, közzététel) lefut.
